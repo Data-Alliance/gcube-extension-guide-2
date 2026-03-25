@@ -2,76 +2,132 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 import platform
 import os
+import yaml
 from datetime import datetime
+from pathlib import Path
 
 app = FastAPI(title="gcube Extension Guide")
 
-WELCOME_MESSAGE = os.environ.get("WELCOME_MESSAGE", "VSCode gcube Extension 튜토리얼용 컨테이너가 정상적으로 실행 중입니다.")
+config_path = Path(__file__).parent / "config.yaml"
+with open(config_path, "r", encoding="utf-8") as f:
+    config = yaml.safe_load(f)
 
-HTML = """
-<!DOCTYPE html>
+TITLE = config.get("title", "gcube Extension Guide")
+SUBTITLE = config.get("subtitle", "")
+AUTHOR = config.get("author", "")
+THEME = os.environ.get("THEME", "gcube").lower()
+
+THEMES = {
+    "gcube": {
+        "bg": "linear-gradient(135deg, #0a0a1a 0%, #12063a 50%, #0d0d1f 100%)",
+        "card_bg": "rgba(255, 255, 255, 0.04)",
+        "card_border": "rgba(124, 58, 237, 0.3)",
+        "card_border_hover": "#7c3aed",
+        "badge_bg": "rgba(124, 58, 237, 0.15)",
+        "badge_border": "#7c3aed",
+        "badge_color": "#a78bfa",
+        "accent": "#a78bfa",
+        "accent_dark": "#7c3aed",
+        "method_bg": "rgba(124, 58, 237, 0.25)",
+        "text_primary": "#e6edf3",
+        "text_muted": "#8b949e",
+        "text_hint": "#6b7280",
+        "divider": "rgba(255,255,255,0.06)",
+        "footer": "#484f58",
+    },
+    "dark": {
+        "bg": "#0d1117",
+        "card_bg": "#161b22",
+        "card_border": "#30363d",
+        "card_border_hover": "#58a6ff",
+        "badge_bg": "#1a3a2a",
+        "badge_border": "#2ea043",
+        "badge_color": "#3fb950",
+        "accent": "#3fb950",
+        "accent_dark": "#2ea043",
+        "method_bg": "#0d419d",
+        "text_primary": "#e6edf3",
+        "text_muted": "#8b949e",
+        "text_hint": "#6b7280",
+        "divider": "#21262d",
+        "footer": "#484f58",
+    },
+    "light": {
+        "bg": "#f6f8fa",
+        "card_bg": "#ffffff",
+        "card_border": "#d0d7de",
+        "card_border_hover": "#0969da",
+        "badge_bg": "#dafbe1",
+        "badge_border": "#2da44e",
+        "badge_color": "#1a7f37",
+        "accent": "#0969da",
+        "accent_dark": "#0550ae",
+        "method_bg": "#ddf4ff",
+        "text_primary": "#1f2328",
+        "text_muted": "#656d76",
+        "text_hint": "#9198a1",
+        "divider": "#d0d7de",
+        "footer": "#9198a1",
+    },
+}
+
+t = THEMES.get(THEME, THEMES["gcube"])
+
+HTML_TEMPLATE = """<!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>gcube Extension Guide</title>
+  <title>__TITLE__</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #0a0a1a 0%, #12063a 50%, #0d0d1f 100%);
-      color: #e6edf3;
+      background: __BG__;
+      color: __TEXT_PRIMARY__;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       padding: 48px 24px;
     }
-
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(124, 58, 237, 0.15);
-      border: 1px solid #7c3aed;
-      color: #a78bfa;
+      background: __BADGE_BG__;
+      border: 1px solid __BADGE_BORDER__;
+      color: __BADGE_COLOR__;
       font-size: 13px;
       font-weight: 600;
       padding: 6px 14px;
       border-radius: 20px;
       margin-bottom: 28px;
     }
-
     .badge::before {
       content: '';
       width: 8px;
       height: 8px;
-      background: #a78bfa;
+      background: __BADGE_COLOR__;
       border-radius: 50%;
       animation: pulse 1.5s infinite;
     }
-
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.3; }
     }
-
-    h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; text-align: center; }
-
-    .subtitle { color: #8b949e; font-size: 15px; margin-bottom: 48px; text-align: center; }
-
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; text-align: center; color: __TEXT_PRIMARY__; }
+    .subtitle { color: __TEXT_MUTED__; font-size: 15px; margin-bottom: 48px; text-align: center; }
     .section-title {
       width: 100%;
       max-width: 860px;
       font-size: 11px;
       font-weight: 600;
-      color: #8b949e;
+      color: __TEXT_MUTED__;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       margin-bottom: 10px;
     }
-
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -80,97 +136,47 @@ HTML = """
       max-width: 860px;
       margin-bottom: 32px;
     }
-
     .card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(124, 58, 237, 0.3);
+      background: __CARD_BG__;
+      border: 1px solid __CARD_BORDER__;
       border-radius: 12px;
       padding: 24px;
-      backdrop-filter: blur(10px);
     }
-
     .card h2 {
       font-size: 13px;
       font-weight: 600;
-      color: #8b949e;
+      color: __TEXT_MUTED__;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       margin-bottom: 16px;
     }
-
     .info-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 8px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid __DIVIDER__;
       font-size: 14px;
     }
-
     .info-row:last-child { border-bottom: none; }
-    .info-row .label { color: #8b949e; }
-    .info-row .value { color: #e6edf3; font-weight: 500; }
-    .info-row .value.purple { color: #a78bfa; }
-
-    .welcome-card {
-      width: 100%;
-      max-width: 860px;
-      background: rgba(124, 58, 237, 0.08);
-      border: 1px solid rgba(124, 58, 237, 0.4);
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin-bottom: 32px;
-    }
-
-    .welcome-card .welcome-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #7c3aed;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
-    }
-
-    .welcome-card .welcome-text {
-      font-size: 15px;
-      color: #e6edf3;
-    }
-
-    .welcome-card .welcome-hint {
-      font-size: 12px;
-      color: #6b7280;
-      margin-top: 8px;
-    }
-
-    .welcome-card .welcome-hint code {
-      background: rgba(124, 58, 237, 0.2);
-      color: #a78bfa;
-      padding: 1px 6px;
-      border-radius: 4px;
-      font-family: monospace;
-    }
-
+    .info-row .label { color: __TEXT_MUTED__; }
+    .info-row .value { color: __TEXT_PRIMARY__; font-weight: 500; }
+    .info-row .value.accent { color: __ACCENT__; }
     .endpoints { width: 100%; max-width: 860px; margin-bottom: 32px; display: flex; flex-direction: column; gap: 8px; }
-
     .endpoint {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(124, 58, 237, 0.3);
+      background: __CARD_BG__;
+      border: 1px solid __CARD_BORDER__;
       border-radius: 8px;
       padding: 12px 16px;
       font-size: 14px;
       text-decoration: none;
-      color: #e6edf3;
-      transition: border-color 0.15s, background 0.15s;
+      color: __TEXT_PRIMARY__;
+      transition: border-color 0.15s;
     }
-
-    .endpoint:hover {
-      border-color: #7c3aed;
-      background: rgba(124, 58, 237, 0.1);
-    }
-
+    .endpoint:hover { border-color: __CARD_BORDER_HOVER__; }
     .method {
       font-size: 11px;
       font-weight: 700;
@@ -178,119 +184,86 @@ HTML = """
       border-radius: 4px;
       min-width: 44px;
       text-align: center;
+      background: __METHOD_BG__;
+      color: __ACCENT__;
+      border: 1px solid __ACCENT_DARK__;
     }
-
-    .get { background: rgba(124, 58, 237, 0.25); color: #a78bfa; border: 1px solid #7c3aed; }
-    .path { color: #a78bfa; font-family: monospace; }
-    .desc { color: #8b949e; margin-left: auto; font-size: 13px; }
-
-    footer { margin-top: 48px; color: #484f58; font-size: 13px; }
+    .path { color: __ACCENT__; font-family: monospace; }
+    .desc { color: __TEXT_MUTED__; margin-left: auto; font-size: 13px; }
+    footer { margin-top: 48px; color: __FOOTER__; font-size: 13px; }
   </style>
 </head>
 <body>
-
   <div class="badge">워크로드 배포 성공</div>
-
-  <h1>gcube Extension Guide</h1>
-  <p class="subtitle">__WELCOME_MESSAGE__</p>
+  <h1>__TITLE__</h1>
+  <p class="subtitle">__SUBTITLE__</p>
 
   <div class="grid">
     <div class="card">
       <h2>컨테이너 정보</h2>
-      <div class="info-row">
-        <span class="label">상태</span>
-        <span class="value purple">● Running</span>
-      </div>
-      <div class="info-row">
-        <span class="label">Python</span>
-        <span class="value">__PYTHON_VERSION__</span>
-      </div>
-      <div class="info-row">
-        <span class="label">OS</span>
-        <span class="value">__OS_INFO__</span>
-      </div>
-      <div class="info-row">
-        <span class="label">포트</span>
-        <span class="value">8080</span>
-      </div>
+      <div class="info-row"><span class="label">상태</span><span class="value accent">● Running</span></div>
+      <div class="info-row"><span class="label">Python</span><span class="value">__PYTHON_VERSION__</span></div>
+      <div class="info-row"><span class="label">OS</span><span class="value">__OS_INFO__</span></div>
+      <div class="info-row"><span class="label">포트</span><span class="value">8080</span></div>
     </div>
-
     <div class="card">
       <h2>API 상태</h2>
-      <div class="info-row">
-        <span class="label">GET /</span>
-        <span class="value purple">200 OK</span>
-      </div>
-      <div class="info-row">
-        <span class="label">GET /health</span>
-        <span class="value purple">200 OK</span>
-      </div>
-      <div class="info-row">
-        <span class="label">GET /info</span>
-        <span class="value purple">200 OK</span>
-      </div>
-      <div class="info-row">
-        <span class="label">GET /echo</span>
-        <span class="value purple">200 OK</span>
-      </div>
-      <div class="info-row">
-        <span class="label">시작 시각</span>
-        <span class="value">__STARTED_AT__</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="section-title">실습 — 환경변수로 메시지 바꾸기</div>
-  <div class="welcome-card">
-    <div class="welcome-label">WELCOME_MESSAGE</div>
-    <div class="welcome-text">__WELCOME_MESSAGE__</div>
-    <div class="welcome-hint">
-      gcube 워크로드의 컨테이너 환경변수에서 <code>WELCOME_MESSAGE</code> 값을 바꾸고 재배포하면 이 문구가 바뀝니다.
+      <div class="info-row"><span class="label">GET /</span><span class="value accent">200 OK</span></div>
+      <div class="info-row"><span class="label">GET /health</span><span class="value accent">200 OK</span></div>
+      <div class="info-row"><span class="label">GET /info</span><span class="value accent">200 OK</span></div>
+      <div class="info-row"><span class="label">시작 시각</span><span class="value">__STARTED_AT__</span></div>
     </div>
   </div>
 
   <div class="section-title">API 엔드포인트</div>
   <div class="endpoints">
     <a class="endpoint" href="/health" target="_blank">
-      <span class="method get">GET</span>
-      <span class="path">/health</span>
-      <span class="desc">헬스체크</span>
+      <span class="method">GET</span><span class="path">/health</span><span class="desc">헬스체크</span>
     </a>
     <a class="endpoint" href="/info" target="_blank">
-      <span class="method get">GET</span>
-      <span class="path">/info</span>
-      <span class="desc">컨테이너 상세 정보</span>
-    </a>
-    <a class="endpoint" href="/echo?text=hello" target="_blank">
-      <span class="method get">GET</span>
-      <span class="path">/echo?text=hello</span>
-      <span class="desc">텍스트 에코 — Swagger에서 직접 실행해보세요</span>
+      <span class="method">GET</span><span class="path">/info</span><span class="desc">컨테이너 상세 정보</span>
     </a>
     <a class="endpoint" href="/docs" target="_blank">
-      <span class="method get">GET</span>
-      <span class="path">/docs</span>
-      <span class="desc">Swagger UI</span>
+      <span class="method">GET</span><span class="path">/docs</span><span class="desc">Swagger UI</span>
     </a>
   </div>
 
-  <footer>gcube Extension Guide · __YEAR__</footer>
-
+  <footer>__AUTHOR__ · __YEAR__</footer>
 </body>
-</html>
-"""
+</html>"""
 
 STARTED_AT = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 
+def render_html():
+    return (HTML_TEMPLATE
+        .replace("__BG__", t["bg"])
+        .replace("__CARD_BG__", t["card_bg"])
+        .replace("__CARD_BORDER__", t["card_border"])
+        .replace("__CARD_BORDER_HOVER__", t["card_border_hover"])
+        .replace("__BADGE_BG__", t["badge_bg"])
+        .replace("__BADGE_BORDER__", t["badge_border"])
+        .replace("__BADGE_COLOR__", t["badge_color"])
+        .replace("__ACCENT__", t["accent"])
+        .replace("__ACCENT_DARK__", t["accent_dark"])
+        .replace("__METHOD_BG__", t["method_bg"])
+        .replace("__TEXT_PRIMARY__", t["text_primary"])
+        .replace("__TEXT_MUTED__", t["text_muted"])
+        .replace("__DIVIDER__", t["divider"])
+        .replace("__FOOTER__", t["footer"])
+        .replace("__TITLE__", TITLE)
+        .replace("__SUBTITLE__", SUBTITLE)
+        .replace("__AUTHOR__", AUTHOR)
+        .replace("__PYTHON_VERSION__", platform.python_version())
+        .replace("__OS_INFO__", f"{platform.system()} {platform.release()}")
+        .replace("__STARTED_AT__", STARTED_AT)
+        .replace("__YEAR__", str(datetime.now().year))
+    )
+
+
 @app.get("/", response_class=HTMLResponse)
 def index():
-    html = HTML \
-        .replace("__WELCOME_MESSAGE__", WELCOME_MESSAGE) \
-        .replace("__PYTHON_VERSION__", platform.python_version()) \
-        .replace("__OS_INFO__", f"{platform.system()} {platform.release()}") \
-        .replace("__STARTED_AT__", STARTED_AT) \
-        .replace("__YEAR__", str(datetime.now().year))
-    return html
+    return render_html()
 
 
 @app.get("/health")
@@ -305,16 +278,6 @@ def info():
         "python": platform.python_version(),
         "os": f"{platform.system()} {platform.release()}",
         "port": 8080,
+        "theme": THEME,
         "started_at": STARTED_AT,
-        "welcome_message": WELCOME_MESSAGE,
-    }
-
-
-@app.get("/echo")
-def echo(text: str = ""):
-    return {
-        "echo": text,
-        "length": len(text),
-        "upper": text.upper(),
-        "reversed": text[::-1],
     }
