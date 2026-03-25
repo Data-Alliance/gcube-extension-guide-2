@@ -12,62 +12,62 @@ config_path = Path(__file__).parent / "config.yaml"
 with open(config_path, "r", encoding="utf-8") as f:
     config = yaml.safe_load(f)
 
-TITLE = config.get("title", "gcube Extension Guide")
+TITLE    = config.get("title",    "gcube Extension Guide")
 SUBTITLE = config.get("subtitle", "")
-AUTHOR = config.get("author", "")
-THEME = os.environ.get("THEME", "gcube").lower()
+AUTHOR   = config.get("author",   "")
+THEME    = os.environ.get("THEME", "gcube").lower()
 
 THEMES = {
     "gcube": {
-        "bg": "linear-gradient(135deg, #0a0a1a 0%, #12063a 50%, #0d0d1f 100%)",
-        "card_bg": "rgba(255, 255, 255, 0.04)",
-        "card_border": "rgba(124, 58, 237, 0.3)",
-        "card_border_hover": "#7c3aed",
-        "badge_bg": "rgba(124, 58, 237, 0.15)",
-        "badge_border": "#7c3aed",
-        "badge_color": "#a78bfa",
-        "accent": "#a78bfa",
-        "accent_dark": "#7c3aed",
-        "method_bg": "rgba(124, 58, 237, 0.25)",
-        "text_primary": "#e6edf3",
-        "text_muted": "#8b949e",
-        "text_hint": "#6b7280",
-        "divider": "rgba(255,255,255,0.06)",
-        "footer": "#484f58",
+        "bg":                 "linear-gradient(135deg, #0a0a1a 0%, #12063a 50%, #0d0d1f 100%)",
+        "card_bg":            "rgba(255,255,255,0.04)",
+        "card_border":        "rgba(124,58,237,0.3)",
+        "card_border_hover":  "#7c3aed",
+        "badge_bg":           "rgba(124,58,237,0.15)",
+        "badge_border":       "#7c3aed",
+        "badge_color":        "#a78bfa",
+        "accent":             "#a78bfa",
+        "accent_dark":        "#7c3aed",
+        "method_bg":          "rgba(124,58,237,0.25)",
+        "ok_color":           "#7c9e8f",
+        "text_primary":       "#e6edf3",
+        "text_muted":         "#8b949e",
+        "divider":            "rgba(255,255,255,0.06)",
+        "footer":             "#484f58",
     },
     "dark": {
-        "bg": "#0d1117",
-        "card_bg": "#161b22",
-        "card_border": "#30363d",
-        "card_border_hover": "#58a6ff",
-        "badge_bg": "#1a3a2a",
-        "badge_border": "#2ea043",
-        "badge_color": "#3fb950",
-        "accent": "#3fb950",
-        "accent_dark": "#2ea043",
-        "method_bg": "#0d419d",
-        "text_primary": "#e6edf3",
-        "text_muted": "#8b949e",
-        "text_hint": "#6b7280",
-        "divider": "#21262d",
-        "footer": "#484f58",
+        "bg":                 "#0f0f18",
+        "card_bg":            "#17172a",
+        "card_border":        "rgba(124,58,237,0.2)",
+        "card_border_hover":  "#7c3aed",
+        "badge_bg":           "rgba(124,58,237,0.12)",
+        "badge_border":       "#6d28d9",
+        "badge_color":        "#c4b5fd",
+        "accent":             "#c4b5fd",
+        "accent_dark":        "#6d28d9",
+        "method_bg":          "rgba(109,40,217,0.2)",
+        "ok_color":           "#7c9e8f",
+        "text_primary":       "#ddd6fe",
+        "text_muted":         "#7c7a9e",
+        "divider":            "rgba(196,181,253,0.08)",
+        "footer":             "#4c4a6e",
     },
     "light": {
-        "bg": "#f6f8fa",
-        "card_bg": "#ffffff",
-        "card_border": "#d0d7de",
-        "card_border_hover": "#0969da",
-        "badge_bg": "#dafbe1",
-        "badge_border": "#2da44e",
-        "badge_color": "#1a7f37",
-        "accent": "#0969da",
-        "accent_dark": "#0550ae",
-        "method_bg": "#ddf4ff",
-        "text_primary": "#1f2328",
-        "text_muted": "#656d76",
-        "text_hint": "#9198a1",
-        "divider": "#d0d7de",
-        "footer": "#9198a1",
+        "bg":                 "#f5f3ff",
+        "card_bg":            "#ffffff",
+        "card_border":        "#ddd6fe",
+        "card_border_hover":  "#7c3aed",
+        "badge_bg":           "#ede9fe",
+        "badge_border":       "#a78bfa",
+        "badge_color":        "#6d28d9",
+        "accent":             "#7c3aed",
+        "accent_dark":        "#5b21b6",
+        "method_bg":          "#ede9fe",
+        "ok_color":           "#5a8a7a",
+        "text_primary":       "#1e1b4b",
+        "text_muted":         "#6b7280",
+        "divider":            "#e9e5f8",
+        "footer":             "#9ca3af",
     },
 }
 
@@ -162,7 +162,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     .info-row .label { color: __TEXT_MUTED__; }
     .info-row .value { color: __TEXT_PRIMARY__; font-weight: 500; }
     .info-row .value.accent { color: __ACCENT__; }
-    .endpoints { width: 100%; max-width: 860px; margin-bottom: 32px; display: flex; flex-direction: column; gap: 8px; }
+    .info-row .value.ok { color: __OK_COLOR__; }
+    .endpoints {
+      width: 100%;
+      max-width: 860px;
+      margin-bottom: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .endpoint {
       display: flex;
       align-items: center;
@@ -208,9 +216,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </div>
     <div class="card">
       <h2>API 상태</h2>
-      <div class="info-row"><span class="label">GET /</span><span class="value accent">200 OK</span></div>
-      <div class="info-row"><span class="label">GET /health</span><span class="value accent">200 OK</span></div>
-      <div class="info-row"><span class="label">GET /info</span><span class="value accent">200 OK</span></div>
+      <div class="info-row"><span class="label">GET /</span><span class="value ok">200 OK</span></div>
+      <div class="info-row"><span class="label">GET /health</span><span class="value ok">200 OK</span></div>
+      <div class="info-row"><span class="label">GET /info</span><span class="value ok">200 OK</span></div>
       <div class="info-row"><span class="label">시작 시각</span><span class="value">__STARTED_AT__</span></div>
     </div>
   </div>
@@ -237,27 +245,28 @@ STARTED_AT = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 def render_html():
     return (HTML_TEMPLATE
-        .replace("__BG__", t["bg"])
-        .replace("__CARD_BG__", t["card_bg"])
-        .replace("__CARD_BORDER__", t["card_border"])
+        .replace("__BG__",                t["bg"])
+        .replace("__CARD_BG__",           t["card_bg"])
+        .replace("__CARD_BORDER__",       t["card_border"])
         .replace("__CARD_BORDER_HOVER__", t["card_border_hover"])
-        .replace("__BADGE_BG__", t["badge_bg"])
-        .replace("__BADGE_BORDER__", t["badge_border"])
-        .replace("__BADGE_COLOR__", t["badge_color"])
-        .replace("__ACCENT__", t["accent"])
-        .replace("__ACCENT_DARK__", t["accent_dark"])
-        .replace("__METHOD_BG__", t["method_bg"])
-        .replace("__TEXT_PRIMARY__", t["text_primary"])
-        .replace("__TEXT_MUTED__", t["text_muted"])
-        .replace("__DIVIDER__", t["divider"])
-        .replace("__FOOTER__", t["footer"])
-        .replace("__TITLE__", TITLE)
-        .replace("__SUBTITLE__", SUBTITLE)
-        .replace("__AUTHOR__", AUTHOR)
-        .replace("__PYTHON_VERSION__", platform.python_version())
-        .replace("__OS_INFO__", f"{platform.system()} {platform.release()}")
-        .replace("__STARTED_AT__", STARTED_AT)
-        .replace("__YEAR__", str(datetime.now().year))
+        .replace("__BADGE_BG__",          t["badge_bg"])
+        .replace("__BADGE_BORDER__",      t["badge_border"])
+        .replace("__BADGE_COLOR__",       t["badge_color"])
+        .replace("__ACCENT__",            t["accent"])
+        .replace("__ACCENT_DARK__",       t["accent_dark"])
+        .replace("__METHOD_BG__",         t["method_bg"])
+        .replace("__OK_COLOR__",          t["ok_color"])
+        .replace("__TEXT_PRIMARY__",      t["text_primary"])
+        .replace("__TEXT_MUTED__",        t["text_muted"])
+        .replace("__DIVIDER__",           t["divider"])
+        .replace("__FOOTER__",            t["footer"])
+        .replace("__TITLE__",             TITLE)
+        .replace("__SUBTITLE__",          SUBTITLE)
+        .replace("__AUTHOR__",            AUTHOR)
+        .replace("__PYTHON_VERSION__",    platform.python_version())
+        .replace("__OS_INFO__",           f"{platform.system()} {platform.release()}")
+        .replace("__STARTED_AT__",        STARTED_AT)
+        .replace("__YEAR__",              str(datetime.now().year))
     )
 
 
