@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 import platform
-import os
 from datetime import datetime
 
 app = FastAPI(title="gcube Extension Guide")
@@ -55,19 +54,9 @@ HTML = """
       50% { opacity: 0.3; }
     }
 
-    h1 {
-      font-size: 32px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      text-align: center;
-    }
+    h1 { font-size: 32px; font-weight: 700; margin-bottom: 10px; text-align: center; }
 
-    .subtitle {
-      color: #8b949e;
-      font-size: 15px;
-      margin-bottom: 48px;
-      text-align: center;
-    }
+    .subtitle { color: #8b949e; font-size: 15px; margin-bottom: 48px; text-align: center; }
 
     .grid {
       display: grid;
@@ -104,15 +93,11 @@ HTML = """
     }
 
     .info-row:last-child { border-bottom: none; }
-
     .info-row .label { color: #8b949e; }
     .info-row .value { color: #e6edf3; font-weight: 500; }
     .info-row .value.green { color: #3fb950; }
 
-    .endpoints {
-      width: 100%;
-      max-width: 860px;
-    }
+    .endpoints { width: 100%; max-width: 860px; }
 
     .endpoint {
       display: flex;
@@ -141,15 +126,10 @@ HTML = """
     }
 
     .get { background: #0d419d; color: #79c0ff; }
-
     .path { color: #79c0ff; font-family: monospace; }
     .desc { color: #8b949e; margin-left: auto; }
 
-    footer {
-      margin-top: 48px;
-      color: #484f58;
-      font-size: 13px;
-    }
+    footer { margin-top: 48px; color: #484f58; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -168,11 +148,11 @@ HTML = """
       </div>
       <div class="info-row">
         <span class="label">Python</span>
-        <span class="value">{python_version}</span>
+        <span class="value">__PYTHON_VERSION__</span>
       </div>
       <div class="info-row">
         <span class="label">OS</span>
-        <span class="value">{os_info}</span>
+        <span class="value">__OS_INFO__</span>
       </div>
       <div class="info-row">
         <span class="label">포트</span>
@@ -196,7 +176,7 @@ HTML = """
       </div>
       <div class="info-row">
         <span class="label">시작 시각</span>
-        <span class="value">{started_at}</span>
+        <span class="value">__STARTED_AT__</span>
       </div>
     </div>
   </div>
@@ -219,7 +199,7 @@ HTML = """
     </a>
   </div>
 
-  <footer>gcube Extension Guide · {year}</footer>
+  <footer>gcube Extension Guide · __YEAR__</footer>
 
 </body>
 </html>
@@ -230,12 +210,12 @@ STARTED_AT = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
 @app.get("/", response_class=HTMLResponse)
 def index():
-    return HTML.format(
-        python_version=platform.python_version(),
-        os_info=f"{platform.system()} {platform.release()}",
-        started_at=STARTED_AT,
-        year=datetime.now().year,
-    )
+    html = HTML \
+        .replace("__PYTHON_VERSION__", platform.python_version()) \
+        .replace("__OS_INFO__", f"{platform.system()} {platform.release()}") \
+        .replace("__STARTED_AT__", STARTED_AT) \
+        .replace("__YEAR__", str(datetime.now().year))
+    return html
 
 
 @app.get("/health")
