@@ -12,7 +12,7 @@ config_path = Path(__file__).parent / "config.yaml"
 with open(config_path, "r", encoding="utf-8") as f:
     config = yaml.safe_load(f)
 
-TITLE    = config.get("title",    "gcube Extension Guide")
+TITLE    = config.get("title",    "")
 SUBTITLE = config.get("subtitle", "")
 AUTHOR   = config.get("author",   "")
 THEME    = os.environ.get("THEME", "gcube").lower()
